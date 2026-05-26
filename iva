@@ -1,0 +1,149 @@
+@echo off
+title Sistema de Facturacion
+
+set factura=0
+
+:menu
+cls
+echo ==========================
+echo      MENU PRINCIPAL
+echo ==========================
+echo 1 - Cargar productos
+echo 2 - Calcular IVA
+echo 3 - Ver factura
+echo 4 - Buscar producto
+echo 5 - Limpiar factura
+echo 6 - Aplicar 10%% descuento
+echo 7 - Descuento de IVA
+echo 8 - Descontar IVA + 15%%
+echo 9 - Salir
+echo ==========================
+
+set /p opc=Seleccione una opcion: 
+
+if "%opc%"=="1" goto cargar
+if "%opc%"=="2" goto iva
+if "%opc%"=="3" goto mostrar
+if "%opc%"=="4" goto buscar
+if "%opc%"=="5" goto limpiar
+if "%opc%"=="6" goto desc10
+if "%opc%"=="7" goto siniva
+if "%opc%"=="8" goto sinivay15
+if "%opc%"=="9" goto salir
+
+goto menu
+
+:cargar
+cls
+echo INGRESAR PRODUCTO
+set /p producto=Nombre del producto: 
+
+set /p precio=Precio: 
+
+echo %producto% - $%precio% >> factura.txt
+
+set /a factura=%factura%+%precio%
+
+echo Producto agregado.
+pause
+goto menu
+
+:iva
+cls
+set /a iva=%factura%*22/100
+set /a total=%factura%+%iva%
+
+echo ==========================
+echo Subtotal: $%factura%
+echo IVA (22%%): $%iva%
+echo TOTAL: $%total%
+echo ==========================
+
+pause
+goto menu
+
+:mostrar
+cls
+echo ===== FACTURA =====
+
+if exist factura.txt (
+    type factura.txt
+) else (
+    echo No hay productos cargados.
+)
+
+echo ==================
+echo Total acumulado: $%factura%
+
+pause
+goto menu
+
+:buscar
+cls
+set /p prod=Ingrese producto a buscar: 
+
+find /i "%prod%" factura.txt
+
+pause
+goto menu
+
+:limpiar
+cls
+
+if exist factura.txt del factura.txt
+
+set factura=0
+
+echo Factura eliminada.
+pause
+goto menu
+
+:desc10
+cls
+set /a descuento=%factura%*10/100
+set /a total=%factura%-%descuento%
+
+echo ==========================
+echo Subtotal: $%factura%
+echo Descuento 10%%: -$%descuento%
+echo TOTAL: $%total%
+echo ==========================
+
+pause
+goto menu
+
+:siniva
+cls
+set /a iva=%factura%*22/100
+set /a total=%factura%-%iva%
+
+echo ==========================
+echo Subtotal: $%factura%
+echo Descuento IVA: -$%iva%
+echo TOTAL: $%total%
+echo ==========================
+
+pause
+goto menu
+
+:sinivay15
+cls
+
+set /a iva=%factura%*22/100
+set /a subtotal=%factura%-%iva%
+
+set /a desc15=%subtotal%*15/100
+set /a total=%subtotal%-%desc15%
+
+echo ==========================
+echo Subtotal: $%factura%
+echo Quitar IVA: -$%iva%
+echo Descuento extra 15%%: -$%desc15%
+echo TOTAL FINAL: $%total%
+echo ==========================
+
+pause
+goto menu
+
+:salir
+exit
